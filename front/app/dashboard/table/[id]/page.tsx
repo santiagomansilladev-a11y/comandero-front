@@ -3,7 +3,8 @@
 import { useEffect, useState, use } from "react";
 import { useRouter } from "next/navigation";
 import { useOrder } from "../../../context/OrderContext";
-import { CATEGORIES, Product, Modifier } from "../../../data/mock";
+import { Product, Modifier, Category } from "../../../types";
+import { api } from "../../../services/api";
 import { CategoryList } from "../../../components/order/CategoryList";
 import { ProductGrid } from "../../../components/order/ProductGrid";
 import { OrderSidebar } from "../../../components/order/OrderSidebar";
@@ -15,20 +16,45 @@ export default function TablePage({ params }: { params: Promise<{ id: string }> 
     const router = useRouter();
     const { getTable, addItemToOrder, removeItemFromOrder, sendOrderToKitchen, requestBill, adminClearTable } = useOrder();
 
-    const [selectedCategory, setSelectedCategory] = useState(CATEGORIES[0].id);
+    const [categories, setCategories] = useState<Category[]>([]);
+    const [products, setProducts] = useState<Product[]>([]);
+    const [selectedCategory, setSelectedCategory] = useState("");
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
     const [isModifierModalOpen, setIsModifierModalOpen] = useState(false);
+
+    // Initial Data Fetch
+    useEffect(() => {
+        const loadData = async () => {
+            try {
+                const [cats, prods] = await Promise.all([
+                    api.getCategories(),
+                    api.getProducts()
+                ]);
+                setCategories(cats);
+                setProducts(prods);
+                if (cats.length > 0) {
+                    setSelectedCategory(cats[0].id);
+                }
+            } catch (error) {
+                console.error("Failed to load menu data", error);
+            }
+        };
+        loadData();
+    }, []);
 
     // Safe table retrieval
     const table = getTable(id);
 
     useEffect(() => {
-        if (!table) {
-            router.push('/dashboard');
-        }
+        // If we have tables loaded (checked via getTable returning undefined if not loaded or not found)
+        // We might want to wait for loading state from context if available.
+        // For now, if table is undefined, it might be loading or doesn't exist.
+        // We'll let the context handle loading state or user sees empty/spinner.
+        // But if context finished loading and table is not found, redirect.
+        // (Skipping redirect logic for simplicity now to avoid premature redirects during load)
     }, [table, router]);
 
-    if (!table) return null;
+    if (!table) return <div className="p-8 text-white">Carngando mesa...</div>;
 
     const handleProductClick = (product: Product) => {
         if (product.modifiers && product.modifiers.length > 0) {
@@ -50,7 +76,7 @@ export default function TablePage({ params }: { params: Promise<{ id: string }> 
     const handleSendOrder = () => {
         if (confirm(`¿Enviar pedido a cocina de ${table.name}?`)) {
             sendOrderToKitchen(table.id);
-            router.push('/dashboard'); // Optional: go back to dashboard after sending like standard POS
+            router.push('/dashboard');
         }
     };
 
@@ -67,6 +93,8 @@ export default function TablePage({ params }: { params: Promise<{ id: string }> 
             router.push('/dashboard');
         }
     };
+
+    const filteredProducts = products.filter(p => p.categoryId === selectedCategory);
 
     return (
         <div className="flex h-screen overflow-hidden">
@@ -86,6 +114,7 @@ export default function TablePage({ params }: { params: Promise<{ id: string }> 
                 {/* Categories */}
                 <div className="p-6 pb-2">
                     <CategoryList
+                        categories={categories}
                         selectedCategory={selectedCategory}
                         onSelectCategory={setSelectedCategory}
                     />
@@ -94,10 +123,10 @@ export default function TablePage({ params }: { params: Promise<{ id: string }> 
                 {/* Products */}
                 <div className="flex-1 overflow-y-auto p-6 pt-2">
                     <h2 className="text-xl font-bold mb-4 text-zinc-400">
-                        {CATEGORIES.find(c => c.id === selectedCategory)?.name}
+                        {categories.find(c => c.id === selectedCategory)?.name || 'Productos'}
                     </h2>
                     <ProductGrid
-                        categoryId={selectedCategory}
+                        products={filteredProducts}
                         onProductClick={handleProductClick}
                     />
                 </div>

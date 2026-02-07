@@ -1,14 +1,13 @@
 "use client";
 
-import { PRODUCTS, Product } from "../../data/mock";
+import { Product } from "../../types";
 
 interface ProductGridProps {
-    categoryId: string;
+    products: Product[];
     onProductClick: (product: Product) => void;
 }
 
-export function ProductGrid({ categoryId, onProductClick }: ProductGridProps) {
-    const products = PRODUCTS.filter(p => p.categoryId === categoryId);
+export function ProductGrid({ products, onProductClick }: ProductGridProps) {
 
     return (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">

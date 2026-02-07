@@ -1,6 +1,6 @@
 "use client";
 
-import { Modifier, Product } from "../../data/mock";
+import { Modifier, Product } from "../../types";
 
 interface ModifierModalProps {
     product: Product;

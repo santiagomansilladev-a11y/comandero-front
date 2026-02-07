@@ -1,17 +1,18 @@
 "use client";
 
-import { CATEGORIES, Category } from "../../data/mock";
+import { Category } from "../../types";
 import { Icon, IconName } from "../ui/Icon";
 
 interface CategoryListProps {
+    categories: Category[];
     selectedCategory: string;
     onSelectCategory: (id: string) => void;
 }
 
-export function CategoryList({ selectedCategory, onSelectCategory }: CategoryListProps) {
+export function CategoryList({ categories, selectedCategory, onSelectCategory }: CategoryListProps) {
     return (
         <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
-            {CATEGORIES.map((category) => (
+            {categories.map((category) => (
                 <button
                     key={category.id}
                     onClick={() => onSelectCategory(category.id)}

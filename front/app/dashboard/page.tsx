@@ -60,9 +60,9 @@ export default function DashboardPage() {
                         </div>
 
                         <div className="w-full">
-                            {table.total > 0 && (
+                            {(table.total || 0) > 0 && (
                                 <div className="text-2xl font-bold mb-1">
-                                    {table.total.toFixed(2)}€
+                                    {(table.total || 0).toFixed(2)}€
                                 </div>
                             )}
                             <div className={`text-xs font-medium uppercase tracking-wider py-1 px-2 rounded-lg inline-block
