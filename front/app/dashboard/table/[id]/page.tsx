@@ -18,6 +18,7 @@ export default function TablePage({ params }: { params: Promise<{ id: string }> 
 
     const [categories, setCategories] = useState<Category[]>([]);
     const [products, setProducts] = useState<Product[]>([]);
+    const [isLoadingProducts, setIsLoadingProducts] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState("");
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
     const [isModifierModalOpen, setIsModifierModalOpen] = useState(false);
@@ -26,12 +27,10 @@ export default function TablePage({ params }: { params: Promise<{ id: string }> 
     useEffect(() => {
         const loadData = async () => {
             try {
-                const [cats, prods] = await Promise.all([
-                    api.getCategories(),
-                    api.getProducts()
-                ]);
+                const cats = await api.getCategories();
                 setCategories(cats);
-                setProducts(prods);
+                // We don't load products initially anymore
+                // setProducts(prods);
                 if (cats.length > 0) {
                     setSelectedCategory(cats[0].id);
                 }
@@ -41,6 +40,25 @@ export default function TablePage({ params }: { params: Promise<{ id: string }> 
         };
         loadData();
     }, []);
+
+    // Load products when category changes - always fetch fresh data
+    useEffect(() => {
+        const loadProducts = async () => {
+            if (!selectedCategory) return;
+
+            setIsLoadingProducts(true);
+            try {
+                const prods = await api.getProducts(selectedCategory);
+                setProducts(prods);
+            } catch (error) {
+                console.error("Failed to load products for category", error);
+            } finally {
+                setIsLoadingProducts(false);
+            }
+        };
+
+        loadProducts();
+    }, [selectedCategory]);
 
     // Safe table retrieval
     const table = getTable(id);
@@ -94,7 +112,10 @@ export default function TablePage({ params }: { params: Promise<{ id: string }> 
         }
     };
 
-    const filteredProducts = products.filter(p => p.categoryId === selectedCategory);
+    // We don't need to filter locally anymore, 'products' state is already filtered/targeted
+    const filteredProducts = products;
+    // But we might want to ensure we are showing products for the selected category if something is out of sync, 
+    // but the effect handles it.
 
     return (
         <div className="flex h-screen overflow-hidden">
@@ -125,10 +146,16 @@ export default function TablePage({ params }: { params: Promise<{ id: string }> 
                     <h2 className="text-xl font-bold mb-4 text-zinc-400">
                         {categories.find(c => c.id === selectedCategory)?.name || 'Productos'}
                     </h2>
-                    <ProductGrid
-                        products={filteredProducts}
-                        onProductClick={handleProductClick}
-                    />
+                    {isLoadingProducts ? (
+                        <div className="flex justify-center items-center h-40">
+                            <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-emerald-500"></div>
+                        </div>
+                    ) : (
+                        <ProductGrid
+                            products={filteredProducts}
+                            onProductClick={handleProductClick}
+                        />
+                    )}
                 </div>
             </div>
 

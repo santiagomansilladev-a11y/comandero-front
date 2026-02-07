@@ -10,8 +10,11 @@ export const api = {
         return res.json();
     },
 
-    async getProducts(): Promise<Product[]> {
-        const res = await fetch(`${API_URL}/products`);
+    async getProducts(categoryId?: string): Promise<Product[]> {
+        const url = categoryId
+            ? `${API_URL}/products?categoryId=${categoryId}`
+            : `${API_URL}/products`;
+        const res = await fetch(url);
         if (!res.ok) throw new Error('Failed to fetch products');
         return res.json();
     },

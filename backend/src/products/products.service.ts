@@ -11,8 +11,10 @@ export class ProductsService {
         private readonly productRepository: Repository<Product>,
     ) { }
 
-    async findAll(): Promise<Product[]> {
+    async findAll(categoryId?: string): Promise<Product[]> {
+        const where = categoryId ? { categoryId } : {};
         return this.productRepository.find({
+            where,
             relations: ['modifiers'],
         });
     }

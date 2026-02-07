@@ -1,5 +1,5 @@
 
-import { Controller, Get, Param } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import { ProductsService } from './products.service';
 import { Product } from './entities/product.entity';
 
@@ -8,8 +8,8 @@ export class ProductsController {
     constructor(private readonly productsService: ProductsService) { }
 
     @Get()
-    async findAll(): Promise<Product[]> {
-        return this.productsService.findAll();
+    async findAll(@Query('categoryId') categoryId?: string): Promise<Product[]> {
+        return this.productsService.findAll(categoryId);
     }
 
     @Get(':id')
