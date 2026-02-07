@@ -9,9 +9,10 @@ interface OrderSidebarProps {
     onSendOrder: () => void;
     onRequestBill: () => void;
     onClearTable: () => void;
+    onDownloadTicket?: () => void;
 }
 
-export function OrderSidebar({ table, onRemoveItem, onSendOrder, onRequestBill, onClearTable }: OrderSidebarProps) {
+export function OrderSidebar({ table, onRemoveItem, onSendOrder, onRequestBill, onClearTable, onDownloadTicket }: OrderSidebarProps) {
     const currentOrder = table.currentOrder;
     const items = currentOrder?.items || [];
     const total = currentOrder?.total || table.total || 0;
@@ -99,6 +100,15 @@ export function OrderSidebar({ table, onRemoveItem, onSendOrder, onRequestBill, 
                     >
                         <Icon name="printer" className="w-5 h-5" />
                         Cuenta
+                    </button>
+
+                    <button
+                        onClick={onDownloadTicket}
+                        disabled={items.length === 0}
+                        className="bg-zinc-800 text-white font-medium py-3 rounded-xl flex items-center justify-center gap-2 hover:bg-zinc-700 active:bg-zinc-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    >
+                        <Icon name="printer" className="w-5 h-5" />
+                        Ticket
                     </button>
 
                     <button

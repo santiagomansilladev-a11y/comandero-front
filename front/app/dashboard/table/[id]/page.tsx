@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useOrder } from "../../../context/OrderContext";
 import { Product, Modifier, Category } from "../../../types";
 import { api } from "../../../services/api";
+import { openTicketAsPdf } from "../../../services/ticket";
 import { CategoryList } from "../../../components/order/CategoryList";
 import { ProductGrid } from "../../../components/order/ProductGrid";
 import { OrderSidebar } from "../../../components/order/OrderSidebar";
@@ -94,6 +95,8 @@ export default function TablePage({ params }: { params: Promise<{ id: string }> 
         }
     };
 
+    const handleDownloadTicket = () => openTicketAsPdf(table);
+
     const filteredProducts = products.filter(p => p.categoryId === selectedCategory);
 
     return (
@@ -139,6 +142,7 @@ export default function TablePage({ params }: { params: Promise<{ id: string }> 
                 onSendOrder={handleSendOrder}
                 onRequestBill={handleRequestBill}
                 onClearTable={handleClearTable}
+                onDownloadTicket={handleDownloadTicket}
             />
 
             {/* Modals */}
